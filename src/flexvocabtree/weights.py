@@ -30,7 +30,8 @@ def _nearest_descriptor(descriptor: np.ndarray, arr_descriptors: List[np.ndarray
 
 
 def _convert_to_img_descriptor(descriptor_bytes: bytes) -> np.ndarray:
-    return np.frombuffer(descriptor_bytes, dtype=np.uint8)
+    # uint8 for ORB, float32 for SIFT/SURF; set when the tree is assembled
+    return np.frombuffer(descriptor_bytes, dtype=Node.descriptor_dtype())
 
 
 def _update_weights_with_descriptor(

@@ -5,6 +5,7 @@ from typing import Dict, Set, List
 class Node:
     _nodes: List['Node'] = []  # list of all created nodes
     _total_images: int = 0  # total number of images
+    _descriptor_dtype: np.dtype = np.dtype(np.uint8)  # dtype of descriptor keys in children
 
     def __init__(self, root: bool = False) -> None:
         self._children: Dict[bytes, 'Node'] = {}  # dictionary key(img descriptor) -> value
@@ -50,5 +51,14 @@ class Node:
         return Node._nodes
 
     @staticmethod
+    def set_descriptor_dtype(dtype: np.dtype) -> None:
+        Node._descriptor_dtype = np.dtype(dtype)
+
+    @staticmethod
+    def descriptor_dtype() -> np.dtype:
+        return Node._descriptor_dtype
+
+    @staticmethod
     def init() -> None:
         Node._nodes = []
+        Node._descriptor_dtype = np.dtype(np.uint8)

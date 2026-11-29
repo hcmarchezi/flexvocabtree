@@ -27,18 +27,23 @@ def image_descriptors_map(images: List[np.ndarray], descr_extractor: Any) -> Dic
             for descriptor in descriptors:
                 img_descriptors[idx].append(descriptor)
 
-        img_descriptors[idx] = np.array(img_descriptors[idx], dtype=np.uint8)
+        # keep the extractor's native dtype: uint8 for ORB, float32 for SIFT/SURF
+        dtype = descriptors.dtype if descriptors is not None else np.uint8
+        img_descriptors[idx] = np.array(img_descriptors[idx], dtype=dtype)
 
     return img_descriptors
 
 
 def image_descriptors(image_descriptors_map: Dict[int, np.ndarray]) -> np.ndarray:
     img_descriptors: List[np.ndarray] = []
+    dtype = np.dtype(np.uint8)
 
     for img_key in image_descriptors_map:
         img_descriptors.extend(image_descriptors_map[img_key])
+        if len(image_descriptors_map[img_key]) > 0:
+            dtype = image_descriptors_map[img_key].dtype
 
-    return np.array(img_descriptors, dtype=np.uint8)
+    return np.array(img_descriptors, dtype=dtype)
 
 
 def image_descriptors_from_file(filename: str, descr_extractor: Any) -> np.ndarray:

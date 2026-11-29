@@ -7,13 +7,15 @@ def clustering(
         data: np.ndarray, k: int,
         dissimilarity: Callable[[np.ndarray, np.ndarray], float],
         average: Callable[[np.ndarray], np.ndarray],
-        stop_criteria: float = 0.1, attempts: int = 3
+        stop_criteria: float = 0.1, attempts: int = 3, max_iterations: int = 100
 ) -> Tuple[np.ndarray, Dict[int, List[int]]]:
     centroids = _choose_initial_centroids(data, k)
     centroid_labels: Dict[int, List[int]] = {}
     diff = 100000.0
+    iteration = 0
 
-    while diff > stop_criteria:
+    while diff > stop_criteria and iteration < max_iterations:
+        iteration += 1
         centroid_labels = _find_nearest_centroid(data, centroids, dissimilarity)
         new_centroids = _calculate_new_centroids(data, centroid_labels, k, average, centroids)
         diff = _average_centroids_move(centroids, new_centroids)
@@ -69,4 +71,6 @@ def _calculate_new_centroids(
 
 
 def _average_centroids_move(centroids: np.ndarray, new_centroids: np.ndarray) -> float:
-    return float(np.sum(np.abs(centroids - new_centroids)))
+    # cast first: subtracting uint8 arrays (ORB) wraps around (1 - 3 = 254)
+    diff = centroids.astype(np.float64) - new_centroids.astype(np.float64)
+    return float(np.sum(np.abs(diff)))
